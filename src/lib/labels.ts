@@ -1,10 +1,13 @@
-import type { Check, Decision, Phase, Status } from './types';
+import type { Check, Decision, Grade, Phase, Status } from './types';
 
 export const SEVS = ['Important', 'Nit', 'Pre-existing'] as const;
 export const CATS = ['correctness', 'security', 'other-paths', 'tests', 'docs'] as const;
 
 export const CAT: Record<string, string> = { security: 'Security', correctness: 'Correctness', 'other-paths': 'Other paths', tests: 'Tests', docs: 'Docs and rules' };
 export const JOB: Record<string, string> = { review: 'Review', 'follow-up': 'Follow-up' };
+
+export const GRADES: Grade[] = ['right_worth', 'right_not_worth', 'wrong', 'unclear'];
+export const GRADE: Record<Grade, string> = { right_worth: 'right, worth fixing', right_not_worth: 'right, not worth it', wrong: 'wrong', unclear: 'unclear' };
 
 export const OUT: Record<string, [string, string]> = {
   fixed: ['Fixed', 'The author answered fixed and the follow-up confirmed the problem is gone'],
@@ -90,8 +93,8 @@ export const CRITERIA: CriterionDef[] = [
     name: 'Precision',
     rule: 'At least 70%',
     read: 'At least 50 graded',
-    means: 'Share of hand-graded findings graded right and worth fixing, by two graders who do not see the group or the outcome.',
-    source: 'inputs/<owner>/<name>/grading.json, written by npm run grading-merge each Monday from week 3.',
+    means: 'Share of findings graded right and worth fixing, by two graders who do not see the group or the outcome, estimated with each severity weighted by its share of the week\'s findings. An LLM judge grades every finding as supporting evidence.',
+    source: 'inputs/<owner>/<name>/grading.json, written by npm run grading-merge and npm run grading-judge each Monday from week 3.',
     doc: ['experiment', 'hand-grading'],
   },
   {
@@ -99,7 +102,7 @@ export const CRITERIA: CriterionDef[] = [
     question: QUESTION.checks,
     name: 'Missed by the checks',
     rule: 'At least 3',
-    read: 'From week 3, judged in week 6',
+    read: 'From week 3, judged in the last week',
     means: 'Important findings answered as fixed on merged pull requests. A merge needs green CI, so the automated checks did not catch them.',
     source: 'The same threads as the fix rate; the count rather than the share.',
     doc: ['experiment', 'measures-and-thresholds'],
@@ -136,7 +139,7 @@ export const CRITERIA: CriterionDef[] = [
 ];
 
 export const RULE: [Decision, string][] = [
-  ['keep', 'all seven criteria met at week 6.'],
+  ['keep', 'all seven criteria met at the end.'],
   ['adjust', 'a criterion is missed, but the change log points to a fix that has not yet had time. Four more weeks with that one change.'],
   ['stop', 'precision or the dismissed rate misses after the rules were tightened, or the cost cannot be brought under the cap.'],
 ];

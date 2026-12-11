@@ -282,7 +282,7 @@ function collect() {
   const data = {
     schema: 'digdir.ai-review.dashboard/v1',
     generatedAt: new Date().toISOString(),
-    config: { repo: CONFIG.repo, baselineFrom: CONFIG.baselineFrom, start: CONFIG.start, experiment: CONFIG.experiment },
+    config: { repo: CONFIG.repo, baselineFrom: CONFIG.baselineFrom, start: CONFIG.start, end: CONFIG.end ?? null, experiment: CONFIG.experiment },
     setup: { shadowPercent: snap?.shadowPercent ?? 0 },
     prs,
     runs,

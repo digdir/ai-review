@@ -1,0 +1,878 @@
+{
+  "grades": [
+    {
+      "id": "G-3-05",
+      "week": 3,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-3-07",
+      "week": 3,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-3-09",
+      "week": 3,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-3-14",
+      "week": 3,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-3-16",
+      "week": 3,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "unclear"
+    },
+    {
+      "id": "G-3-20",
+      "week": 3,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-3-22",
+      "week": 3,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-3-26",
+      "week": 3,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-3-27",
+      "week": 3,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-3-28",
+      "week": 3,
+      "severity": "Nit",
+      "arm": "treated",
+      "grade": "right_not_worth",
+      "graders": [
+        "right_not_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_not_worth",
+      "changed": false,
+      "judge": "right_not_worth"
+    },
+    {
+      "id": "G-3-29",
+      "week": 3,
+      "severity": "Nit",
+      "arm": "treated",
+      "grade": "right_not_worth",
+      "graders": [
+        "right_not_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_not_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-3-30",
+      "week": 3,
+      "severity": "Nit",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_not_worth"
+    },
+    {
+      "id": "G-3-31",
+      "week": 3,
+      "severity": "Nit",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-3-32",
+      "week": 3,
+      "severity": "Nit",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_not_worth"
+    },
+    {
+      "id": "G-4-04",
+      "week": 4,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-10",
+      "week": 4,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_not_worth"
+    },
+    {
+      "id": "G-4-11",
+      "week": 4,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-15",
+      "week": 4,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "unclear"
+    },
+    {
+      "id": "G-4-17",
+      "week": 4,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "unclear"
+    },
+    {
+      "id": "G-4-19",
+      "week": 4,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-20",
+      "week": 4,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "unclear"
+    },
+    {
+      "id": "G-4-21",
+      "week": 4,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-26",
+      "week": 4,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-31",
+      "week": 4,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-37",
+      "week": 4,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "wrong",
+      "graders": [
+        "wrong"
+      ],
+      "assisted": true,
+      "suggested": "wrong",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-38",
+      "week": 4,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-39",
+      "week": 4,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-41",
+      "week": 4,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "unclear"
+    },
+    {
+      "id": "G-4-44",
+      "week": 4,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_not_worth"
+    },
+    {
+      "id": "G-4-46",
+      "week": 4,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-49",
+      "week": 4,
+      "severity": "Nit",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-50",
+      "week": 4,
+      "severity": "Nit",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-51",
+      "week": 4,
+      "severity": "Nit",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-52",
+      "week": 4,
+      "severity": "Nit",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-4-53",
+      "week": 4,
+      "severity": "Nit",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-01",
+      "week": 5,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-06",
+      "week": 5,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "unclear"
+    },
+    {
+      "id": "G-5-07",
+      "week": 5,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-08",
+      "week": 5,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-13",
+      "week": 5,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-14",
+      "week": 5,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-17",
+      "week": 5,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-19",
+      "week": 5,
+      "severity": "Important",
+      "arm": "shadow",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-20",
+      "week": 5,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-24",
+      "week": 5,
+      "severity": "Important",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-30",
+      "week": 5,
+      "severity": "Nit",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-31",
+      "week": 5,
+      "severity": "Nit",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-32",
+      "week": 5,
+      "severity": "Nit",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_worth"
+    },
+    {
+      "id": "G-5-33",
+      "week": 5,
+      "severity": "Nit",
+      "arm": "treated",
+      "grade": "right_worth",
+      "graders": [
+        "right_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_worth",
+      "changed": false,
+      "judge": "right_not_worth"
+    },
+    {
+      "id": "G-5-34",
+      "week": 5,
+      "severity": "Nit",
+      "arm": "shadow",
+      "grade": "right_not_worth",
+      "graders": [
+        "right_not_worth"
+      ],
+      "assisted": true,
+      "suggested": "right_not_worth",
+      "changed": false,
+      "judge": "right_worth"
+    }
+  ],
+  "followup": [],
+  "judge": {
+    "weeks": [
+      {
+        "week": 3,
+        "model": "claude-opus-5-5",
+        "n": 90,
+        "right_worth": 59,
+        "right_not_worth": 21,
+        "wrong": 2,
+        "unclear": 8,
+        "refused": 0,
+        "missing": 0,
+        "cost_usd": 15.215964000000001,
+        "bySeverity": {
+          "Important": {
+            "findings": 27,
+            "n": 27,
+            "right_worth": 22,
+            "right_not_worth": 0,
+            "wrong": 2,
+            "unclear": 3
+          },
+          "Nit": {
+            "findings": 62,
+            "n": 62,
+            "right_worth": 37,
+            "right_not_worth": 21,
+            "wrong": 0,
+            "unclear": 4
+          },
+          "Pre-existing": {
+            "findings": 1,
+            "n": 1,
+            "right_worth": 0,
+            "right_not_worth": 0,
+            "wrong": 0,
+            "unclear": 1
+          }
+        }
+      },
+      {
+        "week": 4,
+        "model": "claude-opus-5-5",
+        "n": 181,
+        "right_worth": 112,
+        "right_not_worth": 31,
+        "wrong": 11,
+        "unclear": 27,
+        "refused": 0,
+        "missing": 0,
+        "cost_usd": 31.493192000000022,
+        "bySeverity": {
+          "Important": {
+            "findings": 48,
+            "n": 48,
+            "right_worth": 28,
+            "right_not_worth": 4,
+            "wrong": 3,
+            "unclear": 13
+          },
+          "Nit": {
+            "findings": 133,
+            "n": 133,
+            "right_worth": 84,
+            "right_not_worth": 27,
+            "wrong": 8,
+            "unclear": 14
+          }
+        }
+      },
+      {
+        "week": 5,
+        "model": "claude-opus-5-5",
+        "n": 108,
+        "right_worth": 78,
+        "right_not_worth": 8,
+        "wrong": 2,
+        "unclear": 20,
+        "refused": 0,
+        "missing": 0,
+        "cost_usd": 19.123883999999997,
+        "bySeverity": {
+          "Important": {
+            "findings": 29,
+            "n": 29,
+            "right_worth": 21,
+            "right_not_worth": 1,
+            "wrong": 0,
+            "unclear": 7
+          },
+          "Nit": {
+            "findings": 78,
+            "n": 78,
+            "right_worth": 56,
+            "right_not_worth": 7,
+            "wrong": 2,
+            "unclear": 13
+          },
+          "Pre-existing": {
+            "findings": 1,
+            "n": 1,
+            "right_worth": 1,
+            "right_not_worth": 0,
+            "wrong": 0,
+            "unclear": 0
+          }
+        }
+      }
+    ],
+    "calibration": {
+      "n": 50,
+      "independent": false,
+      "agreement": 0.72,
+      "kappa": 0.0463215258855584,
+      "binaryKappa": 0.005681818181817951,
+      "binaryKappaCi": [
+        -0.16883116883116903,
+        0.25373134328358166
+      ],
+      "human": 0.92,
+      "judge": 0.76,
+      "unclear": {
+        "human": 0,
+        "judge": 0.12
+      },
+      "bySeverity": {
+        "Important": {
+          "n": 35,
+          "agreement": 0.7428571428571429,
+          "human": 0.9714285714285714,
+          "judge": 0.7714285714285715
+        },
+        "Nit": {
+          "n": 15,
+          "agreement": 0.6666666666666666,
+          "human": 0.8,
+          "judge": 0.7333333333333333
+        }
+      },
+      "confusion": {
+        "right_worth": {
+          "right_worth": 35,
+          "right_not_worth": 5,
+          "wrong": 0,
+          "unclear": 6
+        },
+        "right_not_worth": {
+          "right_worth": 2,
+          "right_not_worth": 1,
+          "wrong": 0,
+          "unclear": 0
+        },
+        "wrong": {
+          "right_worth": 1,
+          "right_not_worth": 0,
+          "wrong": 0,
+          "unclear": 0
+        },
+        "unclear": {
+          "right_worth": 0,
+          "right_not_worth": 0,
+          "wrong": 0,
+          "unclear": 0
+        }
+      }
+    }
+  },
+  "agreement": null,
+  "assisted": {
+    "n": 50,
+    "approved": 50,
+    "changed": 0
+  }
+}

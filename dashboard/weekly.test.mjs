@@ -80,6 +80,7 @@ describe('the weekly issue', () => {
     expect(weeklyIssue(base(), at('2026-11-23T06:05:00Z')).body).not.toContain('grading-sample');
     const week3 = weeklyIssue(base(), at('2026-11-30T06:05:00Z')).body;
     expect(week3).toContain('npm run grading-sample -- --repo digdir/genki --week 3');
+    expect(week3).toContain('npm run grading-judge -- --repo digdir/genki --week 3');
     expect(week3).not.toContain('grading-merge');
     expect(weeklyIssue(base(), at('2026-12-07T06:05:00Z')).body).toContain('npm run grading-merge -- --repo digdir/genki --week 3');
   });

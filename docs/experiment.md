@@ -20,10 +20,10 @@ Does an AI review against rules the repository writes itself make changes safer 
 | ------------- | ------------------------ | --------------------------------------------------------------------------- |
 | Baseline      | 2026-10-19 to 2026-11-08 | Pull requests merged before the review, for rework and the weekly trend     |
 | Weeks 1 and 2 | 2026-11-09 to 2026-11-22 | Setting up and tightening the rules. Reported, but not part of the decision |
-| Weeks 3 to 6  | 2026-11-23 to 2026-12-20 | The measurement. The decision rests on these weeks                          |
-| Decision      | Week of 2026-12-21       | Keep, adjust or stop                                                        |
+| Weeks 3 to 5  | 2026-11-23 to 2026-12-10 | The measurement. The decision rests on these weeks; week 5 is partial       |
+| Decision      | 2026-12-11               | Keep, adjust or stop                                                        |
 
-Rework needs 14 days after a merge, so the rework numbers for week 6 are read on 2027-01-04.
+The experiment was planned to run through week 6 (to 2026-12-20). On 2026-12-10 the owner ended it early: data stops on 2026-12-10, so week 5 holds four days. Rework needs 14 days after a merge, so rework for pull requests merged after 2026-11-26 is reported as incomplete. Logged as kind `protocol`.
 
 ## Design
 
@@ -58,13 +58,13 @@ The approved proposal says to stop if more than half the findings are dismissed 
 
 **Decision.**
 
-- **Keep**: all criteria met at week 6.
+- **Keep**: all criteria met at the end of the measurement.
 - **Adjust**: a criterion is missed, but the change log points to a fix that has not yet had time (a rule, a cheaper model, fewer runs). Run four more weeks with that one change.
 - **Stop**: precision or the dismissed rate misses its threshold after the rules were tightened, or the cost cannot be brought under the cap.
 
-**After the decision.** The review keeps running and the seven criteria stay on as health, read over the last four weeks with the same thresholds. A criterion outside its threshold goes to the lab's Monday checklist, not to a new decision. Grading stops after week 6 unless the change log says it continues.
+**After the decision.** The review keeps running and the seven criteria stay on as health, read over the last four weeks with the same thresholds. A criterion outside its threshold goes to the lab's Monday checklist, not to a new decision. Grading stops after the decision unless the change log says it continues.
 
-**H2** has no threshold, because six weeks is too short to show it with confidence. It is reported as a description: for each rule added to `REVIEW.md` or `AGENTS.md`, the number of findings of the same kind in the two weeks before and after, plus the fix rate in weeks 1 and 2 against weeks 5 and 6.
+**H2** has no threshold, because six weeks is too short to show it with confidence. It is reported as a description: for each rule added to `REVIEW.md` or `AGENTS.md`, the number of findings of the same kind in the two weeks before and after, plus the fix rate in weeks 1 and 2 against weeks 4 and 5.
 
 ## What may change during the experiment
 
@@ -90,23 +90,26 @@ Changes made by a merged pull request in genki are found automatically: `REVIEW.
 ]
 ```
 
-`kind` is one of `rule`, `model`, `procedure`, `workflow`, `setup` or `protocol`. `ref` is the pull request that made the change. Three optional fields:
+`kind` is one of `rule`, `model`, `procedure`, `workflow`, `setup` or `protocol`. `ref` is the pull request that made the change. Four optional fields:
 
 - `because`: why the change was made, in one sentence. The dashboard shows it with the change.
 - `item`: which setup step an entry completes, one of `silent-share`, `protocol`, `graders`, `privacy`, `channel` and `sign-in`. The dashboard's setup list reads these. After the decision, an entry of kind `protocol` with item `grading` says grading continues.
+- `excludedNok`: Azure cost in NOK on that date that is evaluation, not operation, such as the LLM judge. The dashboard leaves it out of the Cost criterion and the projection for that month, and says so; the Azure bill is still shown whole.
 - `outcome`: on the entry of kind `protocol` that records the decision, `keep`, `adjust` or `stop`.
 
 ## Hand grading
 
-From week 3, two graders each grade the same sample, without knowing which group a finding came from or how it was answered.
+From week 3, one grader grades the sample, without knowing which group a finding came from or how it was answered. The protocol first had two graders; on 2026-12-10 one grader plus the LLM judge replaced them, logged as kind `protocol`.
 
-- **Sample.** Each Monday, up to 15 findings from the week before, drawn at random from both groups, with every Important finding included. About 50 over weeks 3 to 6.
+- **Sample.** Up to 15 findings a week, drawn at random from both groups, with every Important finding included, for weeks 3 to 5. Every week had more than 15 Important findings, so a seeded supplement of 5 Nits a week is added (logged on 2026-12-10). Weeks 1 and 2 are drawn too and may be graded, outside the decision.
 - **What a grader sees.** The finding, the lines it points to and the diff of the pull request at the time. Not the thread, not the outcome, not the group.
 - **Grades.** `right_worth` (correct and worth changing), `right_not_worth` (correct but not worth the time), `wrong` (the claim does not hold) and `unclear` (cannot tell from the diff).
-- **Agreement.** Cohen's kappa between the two graders. Where they disagree, they agree on one grade together, and that grade counts.
+- **Agreement.** Cohen's kappa between the human grader and the LLM judge on the sampled findings. The human grade counts. From 2026-12-10 the human grades the required 50 with LLM-suggested grades, so this agreement is shown as not independent and is not evidence (logged as kind `protocol`).
 - **Follow-up checks.** For a sample of findings the cheaper model marked fixed after a push, whether they were fixed.
+- **Precision by severity.** Hand-graded precision is estimated stratified by severity: the share right and worth fixing in each severity, weighted by that severity's share of the week's findings. The threshold and the 50 hand-graded findings are unchanged. Logged on 2026-11-30 as kind `protocol`.
+- **LLM judge.** A model grades every finding of both groups in weeks 3 to 5 with the same grades and the same rubric as the grader. It is supporting evidence: its precision over all findings is shown beside the hand-graded precision with its agreement with the human grades, and does not decide the criterion. Added on 2026-11-30, logged as kind `protocol`.
 
-How to draw the sample, grade and merge the grades is in [grading.md](grading.md). The results go in `inputs/digdir/genki/grading.json`. The graders are named in the change log when they start.
+How to draw the sample, grade, run the judge and merge the grades is in [grading.md](grading.md). The results go in `inputs/digdir/genki/grading.json`. The grader is named in the change log.
 
 ## Pulse survey
 
@@ -133,10 +136,10 @@ When a merged change turns out to have a bug, the pull request that fixes it get
 
 ## Report
 
-A short report in Norwegian to the lab after week 6, and the outcome on the approved proposal in Confluence:
+A short report in Norwegian to the lab at the decision, and the outcome on the approved proposal in Confluence:
 
 1. The decision and the criteria behind it.
-2. Each measure, for weeks 3 to 6 and for weeks 1 and 2.
+2. Each measure, for weeks 3 to 5 and for weeks 1 and 2.
 3. The change log, and what each rule change did.
 4. H2, as a description.
 5. What the review missed.

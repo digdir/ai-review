@@ -9,6 +9,8 @@
     "collect": "node dashboard/collect.mjs",
     "grading-sample": "node dashboard/grading-sample.mjs",
     "grading-merge": "node dashboard/grading-merge.mjs",
+    "grading-judge": "node dashboard/grading-judge.mjs",
+    "grading-html": "node dashboard/grading-html.mjs",
     "weekly": "node dashboard/weekly-issues.mjs",
     "dev": "vite",
     "build": "vite build",
@@ -26,5 +28,9 @@
     "typescript": "6.0.3",
     "vite": "8.3.5",
     "vitest": "5.0.5"
+  },
+  "dependencies": {
+    "@anthropic-ai/foundry-sdk": "1.1.1",
+    "@anthropic-ai/sdk": "1.13.0"
   }
 }

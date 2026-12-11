@@ -11,6 +11,7 @@ export function problems(repo, file) {
   if (!owner || !name || rest.length || !NAME.test(owner) || !NAME.test(name)) out.push('repo must be owner/name');
   else if (file && file !== `${owner}/${name}.json`) out.push(`file must be repos/${owner}/${name}.json`);
   for (const k of ['start', 'baselineFrom']) if (!DATE.test(repo[k] ?? '')) out.push(`${k} must be a date (YYYY-MM-DD)`);
+  if (repo.end !== undefined && (!DATE.test(repo.end) || repo.end < repo.start)) out.push('end must be a date (YYYY-MM-DD) after start');
   if (DATE.test(repo.start ?? '') && DATE.test(repo.baselineFrom ?? '') && repo.baselineFrom > repo.start) out.push('baselineFrom must be before start');
   for (const k of ['review', 'ci', 'sweep']) if ((k !== 'sweep' || repo.workflows?.sweep !== undefined) && !/^[\w.-]+\.ya?ml$/.test(repo.workflows?.[k] ?? '')) out.push(`workflows.${k} must be a workflow file name`);
   if (repo.azure && !(repo.azure.subscription && repo.azure.resourceGroup)) out.push('azure needs subscription and resourceGroup');

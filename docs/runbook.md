@@ -9,7 +9,7 @@ A workflow opens an issue **Experiment week N of 6** in this repository each Mon
 1. **Changes.** The issue lists the review setup that changed last week. Changes to `REVIEW.md`, `AGENTS.md`, `CLAUDE.md`, the security checklist, the review workflows and the review skill are found automatically from merged pull requests. Check that the kind is right. Add anything changed outside the repository (the model deployment, a repository variable, the budget) to `inputs/<owner>/<name>/changes.json`. See [the change log](experiment.md#the-change-log).
 2. **Failed runs.** Open Operations on the dashboard. A failed review means a pull request got no review; see [When a review fails](#when-a-review-fails).
 3. **Cost.** Compare the month's projection with the cap under Operations.
-4. **Grading**, weeks 3 to 6. Draw the sample and give it to the two graders; see [grading.md](grading.md).
+4. **Grading**, weeks 3 to 5. Draw the sample, build the grading page for the grader, and run the judge on every finding; see [grading.md](grading.md).
 5. **Pulse survey**, end of weeks 2 and 6. Send the three questions and enter the answers in `inputs/<owner>/<name>/pulse.json`.
 6. **Missed problems.** The issue lists pull requests labelled `escaped`. Check that each was a problem the review had a chance to see.
 7. **Week 6.** Book the decision meeting and start the report, as [the protocol](experiment.md#report) says.

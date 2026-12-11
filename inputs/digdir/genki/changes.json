@@ -23,5 +23,48 @@
     "ref": "digdir/genki#460",
     "note": "Cross-model review on security-sensitive pull requests turned on with gpt-6.1-sol.",
     "because": "Claude writes and reviews most of genki; a second model family looks for shared blind spots."
+  },
+  {
+    "date": "2026-11-30",
+    "kind": "protocol",
+    "note": "Hand-graded precision is estimated stratified by severity, each severity weighted by its share of the week's findings. An LLM judge grades every finding of both groups with the hand-grading rubric, blind to group and outcome, from week 3, as supporting evidence: its precision is shown beside the hand-graded precision with its calibration against the agreed grades and does not decide the criterion. The 70 % threshold, the 50 hand-graded findings and the decision rule are unchanged.",
+    "because": "Decided by the owner on 30 November, in week 4, before any week's grades were merged."
+  },
+  {
+    "date": "2026-12-10",
+    "kind": "protocol",
+    "note": "The experiment ends on 2026-12-10, before week 6. The decision rests on weeks 3 to 5, with week 5 partial (2026-12-07 to 2026-12-10). Weeks 1 and 2 stay reported outside the decision. Rework for pull requests from the late weeks is reported as incomplete, since their follow-up window has not closed.",
+    "because": "Decided by the owner on 10 December, in week 5, to present the results on 11 December."
+  },
+  {
+    "date": "2026-12-10",
+    "kind": "protocol",
+    "note": "One human grader plus the LLM judge replaces the two human graders. The human grades the sample of weeks 3 to 5, which every Important finding fills, plus a seeded supplement of 5 Nits a week so the Nit stratum is graded. The judge grades every finding of weeks 3 to 5, and agreement is reported as the human against the judge. The precision rule is otherwise unchanged: hand-graded precision, stratified by severity, decides the criterion.",
+    "because": "Decided by the owner on 10 December, with the early end, before any week's grades were merged."
+  },
+  {
+    "date": "2026-12-10",
+    "kind": "protocol",
+    "note": "The LLM judge failed its pilot gate on one case. The pass mark, fixed before the pilot in grading/digdir/genki/pilot/REVIEW.md, required W-01, a known false finding, not to be graded right_worth; the judge graded it right_worth. It graded all 15 planted false findings wrong and all 18 confirmed right findings right. The disproof of W-01 is in a file the judge does not see. The judge still grades weeks 3 to 5, as supporting evidence only, and the miss is reported as a known limit.",
+    "because": "Decided by the owner on 10 December after the gate result, since the judge does not decide the precision criterion."
+  },
+  {
+    "date": "2026-12-10",
+    "kind": "protocol",
+    "note": "The human grades a seeded random 35 of the Important findings in the weeks 3 to 5 sample, spread over the weeks by their share, plus all 15 Nits of the supplement: 50 findings, the protocol minimum, instead of every Important finding. More may be graded. Precision per severity is read from the graded findings.",
+    "because": "Decided by the owner on 10 December, because of the time available before the presentation."
+  },
+  {
+    "date": "2026-12-10",
+    "kind": "protocol",
+    "note": "The human grades the required 50 with a suggested grade and reasoning from an LLM (claude-opus-5-5, the same model family as the reviewer and the judge), approving each suggestion or changing it with a reason. The human grades are therefore not independent of an LLM, and agreement between the human and the judge is not reported as evidence. The page and the merge record, for each grade, whether it was assisted and whether the suggestion was changed.",
+    "because": "Decided by the owner on 10 December, for time."
+  },
+  {
+    "date": "2026-12-10",
+    "kind": "protocol",
+    "note": "NOK 779 of the Azure cost on 2026-12-10 was the one-off LLM-judge evaluation of weeks 3 to 5 (claude-opus-5-5 on the review's Foundry resource), not operation of the review. It is left out of the Cost criterion and the month's projection. The amount is Azure's cost for the day after the judge ran (NOK 814.0) less the cost before it ran (NOK 35.1).",
+    "because": "The judge is part of evaluating the experiment, not a cost of running the review, and projecting one evening of it over the month overstates the running cost.",
+    "excludedNok": 779
   }
 ]
