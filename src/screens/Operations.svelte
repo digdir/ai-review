@@ -4,7 +4,7 @@
   import HBars from '../lib/charts/HBars.svelte';
   import type { Metrics } from '../lib/compute';
   import { day, fmt, minutes, nok, pct, stamp, usd, weekday } from '../lib/format';
-  import { JOB, SWEEP_PASSES } from '../lib/labels';
+  import { GRADE, GRADES, JOB, SWEEP_PASSES } from '../lib/labels';
   import type { Data, ExperimentConfig } from '../lib/types';
   import Definitions, { type Definition } from '../lib/ui/Definitions.svelte';
   import EmptyState from '../lib/ui/EmptyState.svelte';
@@ -23,10 +23,11 @@
   const repo = $derived(data.config.repo);
   const since = $derived(weekday(m.T.startMs));
   const month = $derived(new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(m.now));
+  const leftOut = $derived(m.excludedNok ? ` ${nok(m.excludedNok)} of it was evaluation, not operation, and is left out of the projection and the Cost criterion.` : '');
   const costNote = $derived(
     m.projected == null
-      ? `The projection reads from day 5 of the month. Until then, ${nok(m.monthNok)} is what was spent so far.`
-      : `${nok(m.monthNok)} spent so far ${m.haveAzure ? 'according to Azure Cost Management' : `from the run records at USD 1 = NOK ${fmt(config.usdNok, 2)}`}. With the daily average for the remaining ${fmt(m.daysLeftMonth)} days, ${nok(m.projected)} by the end of ${month}.`,
+      ? `The projection reads from day 5 of the month. Until then, ${nok(m.monthNok)} is what was spent so far.${leftOut}`
+      : `${nok(m.monthNok)} spent so far ${m.haveAzure ? 'according to Azure Cost Management' : `from the run records at USD 1 = NOK ${fmt(config.usdNok, 2)}`}.${leftOut} With the daily average${m.excludedNok ? ` of the other ${nok(m.operatingNok)}` : ''} for the remaining ${fmt(m.daysLeftMonth)} days, ${nok(m.projected)} by the end of ${month}.`,
   );
   const definitions: Definition[] = [
     {
@@ -49,7 +50,7 @@
     },
     {
       term: 'Cost',
-      means: 'Azure cost of the review resource group this month, projected to the end of the month from the daily average. It counts the review, the follow-ups, the cross-model review and the weekly security sweep, which use the same Foundry resource. The budget alerts at 80 and 100 percent.',
+      means: 'Azure cost of the review resource group this month, projected to the end of the month from the daily average. It counts the review, the follow-ups, the cross-model review and the weekly security sweep, which use the same Foundry resource. Cost logged in the change log as evaluation, such as the LLM judge, is left out of the projection. The budget alerts at 80 and 100 percent.',
       source: 'Azure Cost Management, about a day behind. Until it arrives, the run records of the review, the cross-model review and the security sweep in USD.',
       doc: ['runbook', 'when-the-budget-alerts'],
     },
@@ -100,6 +101,12 @@
       means: 'Two graders grade a weekly sample without seeing the group or the outcome. Kappa under 0.4 means the grades are not reliable yet.',
       source: 'inputs/<owner>/<name>/grading.json.',
       doc: ['grading', 'who-and-when'],
+    },
+    {
+      term: 'Judge',
+      means: 'A model grades every finding of the week the way the graders do. Supporting evidence only: its precision over all findings is shown next to the hand-graded precision with its agreement with the agreed grades, and never decides the criterion.',
+      source: 'inputs/<owner>/<name>/grading.json, written by npm run grading-judge.',
+      doc: ['grading', 'the-llm-judge'],
     },
   ];
 </script>
@@ -282,13 +289,34 @@
       {#if o.grading.length}
         <TableRegion label="Grading by week">
           <table class="ds-table" data-size="sm">
-            <thead><tr><th scope="col">Week</th><th scope="col" class="n">Graded</th><th scope="col" class="n">Right and worth fixing</th></tr></thead>
+            <thead><tr><th scope="col">Week</th><th scope="col" class="n">Graded</th><th scope="col" class="n">Right and worth fixing</th><th scope="col" class="n">Judged</th><th scope="col" class="n">Judged right and worth fixing</th><th scope="col" class="n">Judge refused</th><th scope="col" class="n">Judge missing</th></tr></thead>
             <tbody>
-              {#each o.grading as g (g.week)}<tr><td>Week {g.week}</td><td class="n">{fmt(g.n)}</td><td class="n">{fmt(g.right)}</td></tr>{/each}
+              {#each o.grading as g (g.week)}<tr><td>Week {g.week}</td><td class="n">{fmt(g.n)}</td><td class="n">{fmt(g.right)}</td><td class="n">{fmt(g.judged)}</td><td class="n">{fmt(g.judgedRight)}</td><td class="n">{fmt(g.refused)}</td><td class="n">{fmt(g.missing)}</td></tr>{/each}
             </tbody>
           </table>
         </TableRegion>
-        <p class="section-desc">Agreement between the graders: kappa {fmt(data.grading?.agreement, 2)}.</p>
+        {#if data.grading?.assisted}<p class="section-desc">Graded from an LLM suggestion: {fmt(data.grading.assisted.n)}, approved {fmt(data.grading.assisted.approved)}, changed {fmt(data.grading.assisted.changed)}.</p>{/if}
+        {#if data.grading?.agreement != null}<p class="section-desc">Agreement between the graders: kappa {fmt(data.grading.agreement, 2)}.</p>{/if}
+        {#if o.judge}
+          {@const c = o.judge.calibration}
+          <p class="section-desc">
+            The judge is supporting evidence; the hand-graded precision, stratified by severity, decides the criterion. Over all findings the judge gives {pct(o.judge.precision.v)} right and worth fixing ({fmt(o.judge.precision.k)} of {fmt(o.judge.precision.n)}).
+            {#if c.independent === false}<strong>Not independent: human grades were LLM-assisted.</strong> {/if}Against the human grades: {fmt(c.n)} compared, {pct(c.agreement)} the same, right-or-not kappa {fmt(c.binaryKappa, 2)}{c.binaryKappaCi ? ` (95 % CI ${fmt(c.binaryKappaCi[0], 2)} to ${fmt(c.binaryKappaCi[1], 2)})` : ''}, four-grade kappa {fmt(c.kappa, 2)}. Precision on those findings {pct(c.judge)} by the judge, {pct(c.human)} by hand.
+            {#each Object.entries(c.bySeverity ?? {}) as [sev, s] (sev)}{sev}: {pct(s.agreement)} the same over {fmt(s.n)}. {/each}
+            Graded unclear: {pct(c.unclear?.human)} by hand, {pct(c.unclear?.judge)} by the judge.
+            Judge cost so far {usd(o.judge.cost)}.
+          </p>
+          {#if c.n}
+            <TableRegion label="Judge against the agreed grade">
+              <table class="ds-table" data-size="sm">
+                <thead><tr><th scope="col">Agreed grade</th>{#each GRADES as j (j)}<th scope="col" class="n">Judge {GRADE[j]}</th>{/each}</tr></thead>
+                <tbody>
+                  {#each GRADES as h (h)}<tr><td>{GRADE[h]}</td>{#each GRADES as j (j)}<td class="n">{fmt(c.confusion[h][j])}</td>{/each}</tr>{/each}
+                </tbody>
+              </table>
+            </TableRegion>
+          {/if}
+        {/if}
       {:else}
         <p class="section-desc">Starts {weekday(m.T.measureMs)} with the week {config.measureFromWeek} sample. Two graders must be named in the change log before then.</p>
       {/if}

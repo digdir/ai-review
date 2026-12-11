@@ -49,6 +49,7 @@ export function changeProblems(list) {
     if (c?.ref != null && !/^[\w.-]+\/[\w.-]+#\d+$/.test(c.ref)) out.push(`entry ${i + 1}: ref must be owner/name#number`);
     if (c?.item != null && !/^[a-z0-9-]+$/.test(c.item)) out.push(`entry ${i + 1}: item must be a lowercase key such as graders`);
     if (c?.because != null && typeof c.because !== 'string') out.push(`entry ${i + 1}: because must be text`);
+    if (c?.excludedNok != null && !(typeof c.excludedNok === 'number' && c.excludedNok > 0)) out.push(`entry ${i + 1}: excludedNok must be a positive number`);
     if (c?.outcome != null && (!OUTCOMES.includes(c.outcome) || c.kind !== 'protocol')) out.push(`entry ${i + 1}: outcome must be ${OUTCOMES.join(', ')} on kind protocol`);
   });
   return out;

@@ -1,7 +1,7 @@
 import { day, fmt, hours, nok, pct, plural, signed, usd, weekday } from './format';
 import { CATS, CAT, CRITERIA, DECISION, SETUP_ITEMS, type CriterionKey } from './labels';
 import { DAY, WEEK, median, monday, quant, rate, sum, type Rate } from './stats';
-import type { Change, Check, CrossRun, Data, Decision, ExperimentConfig, Finding, Phase, Pr, Run, Severity, Status, SweepRun } from './types';
+import type { Change, JudgeWeek, Check, CrossRun, Data, Decision, ExperimentConfig, Finding, Phase, Pr, Run, Severity, Status, SweepRun } from './types';
 
 export const DEFAULTS: ExperimentConfig = {
   weeks: 6,
@@ -24,6 +24,33 @@ export const DEFAULTS: ExperimentConfig = {
 export const makeConfig = (data: Data): ExperimentConfig => ({ ...DEFAULTS, ...data.config.experiment });
 
 export const READ = { fix: 10, dismissed: 20, precision: 50, ttm: 20, silent: 10, rework: 20, costDays: 5, settleDays: 14, healthWeeks: 4 } as const;
+
+type Graded = NonNullable<Data['grading']>['grades'][number];
+
+/** Hand-graded precision with each severity weighted by its share of the week's findings, from the judge's counts; unweighted when a week has none. */
+export function stratifiedPrecision(grades: Graded[], weeks: JudgeWeek[]) {
+  const graded = grades.filter((g) => g.week != null);
+  const ws = [...new Set(graded.map((g) => g.week!))].sort((a, b) => a - b);
+  const uncounted = ws.filter((w) => !weeks.find((x) => x.week === w)?.bySeverity);
+  const right = (gs: Graded[]) => gs.filter((g) => g.grade === 'right_worth').length;
+  if (!graded.length || uncounted.length) return { v: grades.length ? right(grades) / grades.length : null, stratified: false, uncounted, leftOut: 0 };
+  let num = 0;
+  let den = 0;
+  let leftOut = 0;
+  for (const w of ws) {
+    const pop = weeks.find((x) => x.week === w)!.bySeverity!;
+    const gw = graded.filter((g) => g.week === w);
+    for (const [sev, c] of Object.entries(pop)) {
+      const gs = gw.filter((g) => g.severity === sev);
+      if (!gs.length) leftOut += c.findings;
+      else {
+        num += (c.findings * right(gs)) / gs.length;
+        den += c.findings;
+      }
+    }
+  }
+  return { v: den ? num / den : null, stratified: true, uncounted, leftOut };
+}
 
 const FIX_TITLE = /^(fix|revert|restore|stop|keep)\b/i;
 const SETUP_KINDS: Change['kind'][] = ['rule', 'model', 'procedure', 'workflow'];
@@ -187,8 +214,11 @@ export function compute(D: Data, C: ExperimentConfig) {
   const crossRuns = [...(D.cross ?? [])].sort((a, b) => b.started_at.localeCompare(a.started_at));
   const crossMonthUsd = sum(crossRuns.filter((x) => ms(x.started_at) >= monthStart && ms(x.started_at) < monthEnd).map((x) => x.cost_usd));
   const monthNok = haveAzure ? sum(azureMonth.map((a) => a.nok)) : runCost(D.runs.filter((x) => ms(x.started_at) >= monthStart)) + sweepMonthNok + crossMonthUsd * C.usdNok;
+  const excludedIn = (c: Change) => !!c.excludedNok && ms(c.date + 'T00:00:00Z') >= monthStart && ms(c.date + 'T00:00:00Z') < Math.min(monthEnd, now);
+  const excludedNok = haveAzure ? sum(changes.filter(excludedIn).map((c) => c.excludedNok)) : 0;
+  const operatingNok = Math.max(0, monthNok - excludedNok);
   const elapsed = (now - Math.max(monthStart, startMs)) / DAY;
-  const projectedRaw = monthNok + (monthNok / Math.max(1, elapsed)) * Math.max(0, (monthEnd - now) / DAY);
+  const projectedRaw = operatingNok + (operatingNok / Math.max(1, elapsed)) * Math.max(0, (monthEnd - now) / DAY);
   const projected = elapsed >= READ.costDays ? projectedRaw : null;
   const daysLeftMonth = Math.ceil((monthEnd - now) / DAY);
 
@@ -199,11 +229,14 @@ export function compute(D: Data, C: ExperimentConfig) {
   const postedW = posted.filter((f) => inWin(f.posted));
   const onMergedW = onMerged.filter((f) => inWin(f.posted));
   const mergedW = since.filter((p) => inWin(p.merged!));
-  const windowLabel = phase === 'setup' ? 'so far, not counted' : health ? 'last four weeks' : 'weeks 3 to 6';
+  const windowLabel = phase === 'setup' ? 'so far, not counted' : health ? 'last four weeks' : `weeks ${C.measureFromWeek} to ${C.weeks}`;
 
   const grades = D.grading?.grades ?? [];
   const weekOf = (t: number) => Math.floor((t - startMs) / WEEK) + 1;
-  const gradesW = health && !gradingContinues ? grades : grades.filter((g) => g.week == null || (g.week >= weekOf(winFrom) && g.week <= weekOf(winTo - 1)));
+  const inGrading = (w?: number) => (health && !gradingContinues) || w == null || (w >= weekOf(winFrom) && w <= weekOf(winTo - 1));
+  const gradesW = grades.filter((g) => inGrading(g.week));
+  const judgeWeeks = (D.grading?.judge?.weeks ?? []).filter((w) => inGrading(w.week));
+  const calibration = D.grading?.judge?.calibration ?? null;
 
   const crit = (key: CriterionKey, status: Status, value: number | null, text: string, sub: string, n: number, fill: number | null, tick: number, tickLabel: string): Criterion => ({
     key, status: phase === 'setup' ? 'early' : status, value, text, sub, n, fill: fill == null ? null : Math.max(0, Math.min(1, fill)), tick, tickLabel,
@@ -214,6 +247,13 @@ export function compute(D: Data, C: ExperimentConfig) {
   const impW = fixedRate(onMergedW.filter(isImportant));
   const disW = dismissedRate(postedW);
   const precW = r(gradesW.filter((g) => g.grade === 'right_worth').length, gradesW.length);
+  const precS = stratifiedPrecision(gradesW, judgeWeeks);
+  const judgeW = r(sum(judgeWeeks.map((w) => w.right_worth)), sum(judgeWeeks.map((w) => w.n)));
+  const stratSub = !precW.n ? '' : precS.stratified
+    ? `, stratified by severity${precS.leftOut ? ` (${fmt(precS.leftOut)} findings in severities with no hand grade left out)` : ''}`
+    : `, not stratified: no judge counts for week ${precS.uncounted.join(', ')}`;
+  const ci = calibration?.binaryKappaCi;
+  const judgeSub = !judgeW.n ? '' : `. Supporting: the judge ${pct(judgeW.v)} over all ${fmt(judgeW.n)} findings${calibration ? `, ${calibration.independent === false ? 'not independent: human grades were LLM-assisted; ' : ''}right-or-not kappa ${fmt(calibration.binaryKappa, 2)}${ci ? ` (95 % CI ${fmt(ci[0], 2)} to ${fmt(ci[1], 2)})` : ''} over ${fmt(calibration.n)}` : ''}`;
   const missedW = onMergedW.filter((f) => isImportant(f) && f.outcome === 'fixed').length;
   const treatedW = ttm(mergedW.filter((p) => reviewedSet.has(p.n) && p.arm !== 'shadow'));
   const silentW = ttm(mergedW.filter((p) => p.arm === 'shadow'));
@@ -231,9 +271,9 @@ export function compute(D: Data, C: ExperimentConfig) {
     crit('dismissed', disW.n < READ.dismissed ? 'early' : disW.v! < C.dismissedMax ? 'met' : 'notmet', disW.v, disW.n ? pct(disW.v) : '0 of 0',
       setupSub(disW.n < READ.dismissed ? `${fmt(disW.k)} of ${fmt(disW.n)} posted, ${READ.dismissed} needed` : `${fmt(disW.k)} of ${fmt(disW.n)} posted`),
       disW.n, disW.v, C.dismissedMax, pct(C.dismissedMax)),
-    crit('precision', precW.n < READ.precision ? 'early' : precW.v! >= C.precisionMin ? 'met' : 'notmet', precW.v, precW.n ? pct(precW.v) : `${fmt(precW.n)} graded`,
-      phase === 'setup' ? `Grading starts ${readFrom}` : `${fmt(precW.k)} of ${fmt(precW.n)} graded${precW.n < READ.precision ? `, ${READ.precision} needed` : ''}${health && !gradingContinues ? '. Weeks 3 to 6; grading stopped after week 6' : ''}${D.grading?.agreement != null ? `. Kappa ${fmt(D.grading.agreement, 2)}` : ''}`,
-      precW.n, precW.v, C.precisionMin, pct(C.precisionMin)),
+    crit('precision', precW.n < READ.precision ? 'early' : precS.v! >= C.precisionMin ? 'met' : 'notmet', precS.v, precW.n ? pct(precS.v) : `${fmt(precW.n)} graded`,
+      phase === 'setup' ? `Grading starts ${readFrom}` : `${fmt(precW.k)} of ${fmt(precW.n)} graded${stratSub}${precW.n < READ.precision ? `, ${READ.precision} needed` : ''}${health && !gradingContinues ? `. Weeks ${C.measureFromWeek} to ${C.weeks}; grading stopped after week ${C.weeks}` : ''}${D.grading?.agreement != null ? `. Kappa ${fmt(D.grading.agreement, 2)}` : ''}${judgeSub}`,
+      precW.n, precS.v, C.precisionMin, pct(C.precisionMin)),
     crit('missed', missedW >= C.ciMissedMin ? 'met' : lastWeek ? 'notmet' : 'early', missedW, fmt(missedW),
       setupSub(missedW >= C.ciMissedMin || lastWeek ? 'Important findings fixed before merge' : `Judged in week ${C.weeks}; ${fmt(C.ciMissedMin)} needed`),
       missedW, missedW / 10, C.ciMissedMin / 10, fmt(C.ciMissedMin)),
@@ -244,9 +284,10 @@ export function compute(D: Data, C: ExperimentConfig) {
     crit('rework', reworkW.n < READ.rework ? 'early' : reworkW.v! <= reworkLimit ? 'met' : 'notmet', reworkW.v, reworkW.n ? pct(reworkW.v) : `${fmt(reworkW.n)} settled`,
       setupSub(`${fmt(reworkW.k)} of ${fmt(reworkW.n)} settled. Baseline ${pct(reworkBase.v)}, limit ${pct(reworkLimit)}`),
       reworkW.n, reworkW.v == null ? null : reworkW.v / 0.2, reworkLimit / 0.2, pct(reworkLimit)),
-    crit('cost', projected == null ? 'early' : projected <= C.budgetNok ? 'met' : 'notmet', projected, nok(projected ?? monthNok),
-      projected == null ? `Spent so far. Projection from day ${READ.costDays} of the month` : `Projected for ${new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(now)}. ${nok(monthNok)} spent`,
-      Math.round(elapsed), (projected ?? monthNok) / (C.budgetNok * 1.25), 0.8, fmt(C.budgetNok)),
+    crit('cost', projected == null ? 'early' : projected <= C.budgetNok ? 'met' : 'notmet', projected, nok(projected ?? operatingNok),
+      (projected == null ? `Spent so far. Projection from day ${READ.costDays} of the month` : `Projected for ${new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(now)}. ${nok(operatingNok)} spent`) +
+        (excludedNok ? `${projected == null ? '.' : ','} ${nok(excludedNok)} evaluation left out` : ''),
+      Math.round(elapsed), (projected ?? operatingNok) / (C.budgetNok * 1.25), 0.8, fmt(C.budgetNok)),
   ];
   const counts = { met: criteria.filter((c) => c.status === 'met').length, notmet: criteria.filter((c) => c.status === 'notmet').length, early: criteria.filter((c) => c.status === 'early').length };
 
@@ -396,6 +437,7 @@ export function compute(D: Data, C: ExperimentConfig) {
     failedRuns: [...failedRuns].sort((a, b) => b.started_at.localeCompare(a.started_at)),
     cost: {
       monthNok,
+      excludedNok,
       haveAzure,
       projected,
       perPr: reviewedSet.size ? totalCost / reviewedSet.size : null,
@@ -404,12 +446,14 @@ export function compute(D: Data, C: ExperimentConfig) {
       cacheHit: cacheRead + freshInput ? cacheRead / (cacheRead + freshInput) : null,
       run: { min: quant(runUsd, 0), med: median(runUsd), max: quant(runUsd, 1) },
     },
-    grading: [...new Set(grades.map((g) => g.week).filter((w): w is number => w != null))]
+    grading: [...new Set([...grades.map((g) => g.week), ...(D.grading?.judge?.weeks ?? []).map((w) => w.week)].filter((w): w is number => w != null))]
       .sort((a, b) => a - b)
       .map((w) => {
         const gs = grades.filter((g) => g.week === w);
-        return { week: w, n: gs.length, right: gs.filter((g) => g.grade === 'right_worth').length };
+        const j = D.grading?.judge?.weeks.find((x) => x.week === w);
+        return { week: w, n: gs.length, right: gs.filter((g) => g.grade === 'right_worth').length, judged: j?.n ?? null, judgedRight: j?.right_worth ?? null, refused: j ? (j.refused ?? 0) : null, missing: j ? (j.missing ?? 0) : null };
       }),
+    judge: calibration ? { calibration, precision: judgeW, cost: sum((D.grading?.judge?.weeks ?? []).map((w) => w.cost_usd)) } : null,
     codeqlKnown: D.codeql !== undefined,
     codeql: Array.from({ length: Math.max(0, Math.floor((monday(now) - monday(baseFrom)) / WEEK) + 1) }, (_, i) => {
       const from = monday(baseFrom) + i * WEEK;
@@ -457,7 +501,7 @@ export function compute(D: Data, C: ExperimentConfig) {
     },
     {
       name: 'Cost',
-      text: projected == null ? `${nok(monthNok)} so far this month. The projection reads from day ${READ.costDays}.` : `Projected ${nok(projected)} of ${nok(C.budgetNok)} (${pct(projected / C.budgetNok)}).`,
+      text: projected == null ? `${nok(operatingNok)} so far this month. The projection reads from day ${READ.costDays}.` : `Projected ${nok(projected)} of ${nok(C.budgetNok)} (${pct(projected / C.budgetNok)}).`,
       status: projected != null && projected > C.budgetNok * 0.8 ? 'todo' : 'done',
     },
     {
@@ -466,7 +510,7 @@ export function compute(D: Data, C: ExperimentConfig) {
         phase === 'measuring' && gradingWeek >= C.measureFromWeek
           ? grades.some((g) => g.week === gradingWeek) ? `Week ${gradingWeek} is graded.` : `Draw the week ${gradingWeek} sample and give it to the two graders.`
           : phase === 'after' && gradingContinues ? 'Grading continues by the change log.'
-          : phase === 'after' ? 'Grading stopped after week 6.'
+          : phase === 'after' ? `Grading stopped after week ${C.weeks}.`
           : `Weeks ${C.measureFromWeek} to ${C.weeks}. Nothing this week.`,
       status: phase === 'measuring' && gradingWeek >= C.measureFromWeek ? (grades.some((g) => g.week === gradingWeek) ? 'done' : 'todo') : 'later',
     },
@@ -493,7 +537,7 @@ export function compute(D: Data, C: ExperimentConfig) {
     bysize: sizeText,
     fix: `All severities ${pct(repo.allFix.v)} (${fmt(repo.allFix.k)} of ${fmt(repo.allFix.n)}). Important ${impW.n ? pct(impW.v) : '–'} (${fmt(impW.k)} of ${fmt(impW.n)}, ${windowLabel})`,
     dismissed: `${pct(repo.dismissed.v)} (${fmt(repo.dismissed.k)} of ${fmt(repo.dismissed.n)})`,
-    precision: precW.n ? `${pct(precW.v)} of ${fmt(precW.n)} graded` : 'Not graded yet',
+    precision: precW.n ? `${pct(precS.v)} of ${fmt(precW.n)} graded${precS.stratified ? ', by severity' : ''}${judgeW.n ? `; judge ${pct(judgeW.v)} of ${fmt(judgeW.n)}` : ''}` : 'Not graded yet',
     missed: `${fmt(missedW)}, ${windowLabel}`,
     ttm: mergeChange == null ? 'Too few merged yet' : `${signed(mergeChange)} against the ${vsSilent ? 'silent group' : 'baseline'}`,
     rework: reworkW.n ? `${pct(reworkW.v)} against ${pct(reworkBase.v)} baseline` : 'None settled yet',
@@ -503,7 +547,7 @@ export function compute(D: Data, C: ExperimentConfig) {
 
   return {
     now, T, phase, week, decided, gradingContinues, health, winFrom, winTo, windowLabel, changes, criteria, counts, rule, board, repo, ops, setup,
-    checklist, checkout, ours, rows, posted, onMerged, firstReview, monthNok, projected, daysLeftMonth, haveAzure, lastRun, reviewedSet,
+    checklist, checkout, ours, rows, posted, onMerged, firstReview, monthNok, excludedNok, operatingNok, projected, daysLeftMonth, haveAzure, lastRun, reviewedSet,
     reviews, since, baseT, reworkBase, mergeChange, vsSilent, precision: precW, important: impW, dismissed: disW,
   };
 }

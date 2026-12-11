@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { hashLogin } from './author';
-import { DEFAULTS, compute, emptyRereviews, filterFindings, ruleToday, sweepState, timing, type Criterion } from './compute';
+import { DEFAULTS, compute, emptyRereviews, filterFindings, ruleToday, stratifiedPrecision, sweepState, timing, type Criterion } from './compute';
 import { sample } from './sample';
-import type { Change, CrossRun, Data, Finding, Pr, Run, SweepRun } from './types';
+import type { Change, CrossRun, Data, Finding, Grading, Pr, Run, SweepRun } from './types';
 
 const START = '2026-11-09';
 const iso = (s: string) => new Date(s).toISOString();
@@ -86,6 +86,28 @@ describe('read-when thresholds', () => {
     expect(status({ ...d, grading: grades(50) }, 'precision')).toBe('met');
   });
 
+  it('estimates hand-graded precision by severity, weighted by the week\'s findings, and shows the judge only beside it', () => {
+    const d = reviewed(3, () => 'fixed');
+    const grades = [
+      ...Array.from({ length: 10 }, () => ({ week: 3, severity: 'Important' as const, grade: 'right_worth' as const })),
+      ...Array.from({ length: 40 }, (_, i) => ({ week: 3, severity: 'Nit' as const, grade: i < 20 ? ('right_worth' as const) : ('wrong' as const) })),
+    ];
+    const tally = (findings: number) => ({ findings, n: findings, right_worth: findings, right_not_worth: 0, wrong: 0, unclear: 0 });
+    const week = { week: 3, model: 'claude-opus-5-5', n: 200, right_worth: 190, right_not_worth: 10, wrong: 0, unclear: 0, bySeverity: { Important: tally(20), Nit: tally(180) } };
+    const calibration = { n: 50, agreement: 0.8, kappa: 0.9, binaryKappa: 0.9, binaryKappaCi: [0.8, 0.95] as [number, number], human: 0.6, judge: 0.6, confusion: {} as never };
+    const precision = (judge?: NonNullable<Grading['judge']>) => compute({ ...d, grading: { grades, followup: [], judge } }, DEFAULTS).criteria.find((c) => c.key === 'precision')!;
+    const stratified = precision({ weeks: [week], calibration });
+    expect(stratified.value).toBeCloseTo((20 * 1 + 180 * 0.5) / 200);
+    expect(stratified.status).toBe('notmet');
+    expect(stratified.sub).toContain('stratified by severity');
+    expect(stratified.sub).toContain('Supporting: the judge 95%');
+    const unweighted = precision();
+    expect(unweighted.value).toBeCloseTo(0.6);
+    expect(unweighted.sub).toContain('not stratified: no judge counts for week 3');
+    expect(stratified.sub).not.toContain('not independent');
+    expect(precision({ weeks: [week], calibration: { ...calibration, independent: false } }).sub).toContain('not independent: human grades were LLM-assisted');
+  });
+
   it('waits with the missed-by-the-checks count until week 6 before calling it short', () => {
     expect(status(reviewed(1, () => 'fixed', { now: '2026-12-01T12:00:00Z' }), 'missed')).toBe('early');
     expect(status(reviewed(1, () => 'fixed', { now: '2026-12-17T12:00:00Z' }), 'missed')).toBe('notmet');
@@ -96,6 +118,38 @@ describe('read-when thresholds', () => {
     const d = { ...reviewed(1, () => 'fixed', { now: '2026-12-03T12:00:00Z' }), azure: [{ date: '2026-12-01', nok: 100 }] };
     expect(status(d, 'cost')).toBe('early');
     expect(status({ ...d, now: Date.parse('2026-12-06T12:00:00Z') }, 'cost')).toBe('met');
+  });
+
+  describe('cost logged as evaluation', () => {
+    const azure = Array.from({ length: 10 }, (_, i) => ({ date: `2026-12-${String(i + 1).padStart(2, '0')}`, nok: i === 9 ? 800 : 200 }));
+    const judge = (date: string): Change => ({ date, kind: 'protocol', note: 'LLM judge', excludedNok: 600 });
+    const cost = (changes: Change[], extra: Partial<Data> = {}) =>
+      compute({ ...reviewed(1, () => 'fixed', { now: '2026-12-11T00:00:00Z', changes }), azure, ...extra }, DEFAULTS).criteria.find((c) => c.key === 'cost')!;
+
+    it('leaves it out of the spend before the projection', () => {
+      expect(cost([]).value).toBeCloseTo(2600 * 31 / 10);
+      expect(cost([judge('2026-12-10')]).value).toBeCloseTo(2000 * 31 / 10);
+    });
+
+    it('says what was spent and what was left out', () => {
+      expect(cost([judge('2026-12-10')]).sub).toBe('Projected for December. NOK 2,000 spent, NOK 600 evaluation left out');
+      expect(cost([]).sub).toBe('Projected for December. NOK 2,600 spent');
+    });
+
+    it('has no effect from another month', () => {
+      expect(cost([judge('2026-11-28')]).value).toBeCloseTo(cost([]).value!);
+      expect(cost([judge('2026-11-28')]).sub).not.toContain('left out');
+    });
+
+    it('keeps the Azure bill whole', () => {
+      const m = compute({ ...reviewed(1, () => 'fixed', { now: '2026-12-11T00:00:00Z', changes: [judge('2026-12-10')] }), azure }, DEFAULTS);
+      expect(m.monthNok).toBe(2600);
+      expect(m.ops.cost).toMatchObject({ monthNok: 2600, excludedNok: 600 });
+    });
+
+    it('subtracts nothing from the run records, which never held the evaluation', () => {
+      expect(cost([judge('2026-12-10')], { azure: [] }).sub).not.toContain('left out');
+    });
   });
 
   it('compares time to merge only from twenty reviewed merged pull requests', () => {
@@ -404,5 +458,20 @@ describe('cross-model review', () => {
 
   it('shows no cost when no cross-model run record carries one', () => {
     expect(compute(withCross([cross({ cost_usd: null })]), DEFAULTS).ops.cross.cost).toMatchObject({ usd: null, priced: 0 });
+  });
+});
+
+describe('stratified precision with a Nit supplement', () => {
+  it('weights the few graded Nits by the week\'s Nit count', () => {
+    const grades = [
+      ...Array.from({ length: 10 }, (_, i) => ({ id: `G-3-${i}`, week: 3, severity: 'Important' as const, grade: 'right_worth' as const })),
+      ...Array.from({ length: 5 }, (_, i) => ({ id: `G-3-1${i}`, week: 3, severity: 'Nit' as const, grade: i < 1 ? ('right_worth' as const) : ('wrong' as const) })),
+    ];
+    const pop = { findings: 0, n: 0, right_worth: 0, right_not_worth: 0, wrong: 0, unclear: 0 };
+    const weeks = [{ week: 3, model: 'm', n: 100, right_worth: 0, right_not_worth: 0, wrong: 0, unclear: 0, refused: 0, missing: 0, cost_usd: null, bySeverity: { Important: { ...pop, findings: 20 }, Nit: { ...pop, findings: 80 } } }];
+    const s = stratifiedPrecision(grades as never, weeks as never);
+    expect(s.stratified).toBe(true);
+    expect(s.v).toBeCloseTo((20 * 1 + 80 * 0.2) / 100);
+    expect(s.leftOut).toBe(0);
   });
 });

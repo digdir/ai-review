@@ -77,6 +77,11 @@ describe('hand-written change log', () => {
     ]);
   });
 
+  it('accepts cost left out as a positive amount in NOK', () => {
+    expect(changeProblems([{ date: '2026-12-10', kind: 'protocol', note: 'Evaluation', excludedNok: 779 }])).toEqual([]);
+    expect(changeProblems([{ date: '2026-12-10', kind: 'protocol', note: 'Evaluation', excludedNok: '779' }])).toEqual(['entry 1: excludedNok must be a positive number']);
+  });
+
   it('accepts a setup item, a reason and a decision outcome', () => {
     expect(changeProblems([
       { date: '2026-11-23', kind: 'setup', item: 'graders', note: 'Two graders named' },

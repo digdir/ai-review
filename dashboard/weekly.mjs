@@ -78,6 +78,7 @@ export function weeklyIssue(data, now) {
   out.push('- [ ] Every change to the review setup last week is in the list above, with the right kind');
   out.push(`- [ ] Changes made outside the repository (model, Azure, settings) are added to \`inputs/${repo}/changes.json\``);
   if (L >= X.measureFromWeek && L <= X.weeks) out.push(`- [ ] Grading sample drawn and sent to both graders: \`npm run grading-sample -- --repo ${repo} --week ${L}\``);
+  if (L >= X.measureFromWeek && L <= X.weeks) out.push(`- [ ] Every finding graded by the judge: \`npm run grading-judge -- --repo ${repo} --week ${L}\``);
   if (L - 1 >= X.measureFromWeek && L - 1 <= X.weeks) out.push(`- [ ] Grades for week ${L - 1} merged: \`npm run grading-merge -- --repo ${repo} --week ${L - 1} --graders a.json b.json\``);
   if (failed.length) out.push(`- [ ] Failed runs looked at: ${[...new Set(failed.map((r) => r.pr_number).filter(Boolean))].map(link).join(', ') || failed.length}`);
   out.push('- [ ] Fixes for bugs the review could have caught are labelled `escaped`');

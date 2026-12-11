@@ -1,5 +1,17 @@
 import { DAY, WEEK } from './stats';
-import type { AzureDay, Change, CiRun, CodeqlAlert, CrossRun, Data, Grading, Pr, Run, SweepRun } from './types';
+import type { AzureDay, Calibration, Change, CiRun, CodeqlAlert, CrossRun, Data, Grade, Grading, Pr, Run, SweepRun } from './types';
+
+const GRADES: Grade[] = ['right_worth', 'right_not_worth', 'wrong', 'unclear'];
+
+function calibrateSample(grades: Grading['grades']): Calibration {
+  const pairs = grades.filter((g) => g.judge).map((g) => [g.grade, g.judge!] as const);
+  const n = pairs.length;
+  const share = (i: 0 | 1, g: Grade) => pairs.filter((p) => p[i] === g).length / n;
+  const po = pairs.filter(([a, b]) => a === b).length / n;
+  const pe = GRADES.reduce((s, g) => s + share(0, g) * share(1, g), 0);
+  const confusion = Object.fromEntries(GRADES.map((h) => [h, Object.fromEntries(GRADES.map((j) => [j, pairs.filter(([a, b]) => a === h && b === j).length]))])) as Calibration['confusion'];
+  return { n, agreement: po, kappa: (po - pe) / (1 - pe), human: share(0, 'right_worth'), judge: share(1, 'right_worth'), confusion };
+}
 
 export type SampleState = 'setup' | 'measuring' | 'after';
 
@@ -189,6 +201,14 @@ export function sample(state: SampleState = 'measuring'): Data {
       } as const;
     }),
   );
+  for (const g of grades) g.judge = rnd() < 0.8 ? g.grade : pick(['right_worth', 'right_not_worth', 'wrong', 'unclear'] as const);
+  const judgeWeeks = gradedWeeks.map((w) => {
+    const n = 90 + Math.round(rnd() * 60);
+    const right = Math.round(n * 0.72);
+    const not = Math.round(n * 0.14);
+    const wrong = Math.round(n * 0.1);
+    return { week: w, model: 'claude-opus-5-5', n, right_worth: right, right_not_worth: not, wrong, unclear: n - right - not - wrong, cost_usd: n * 0.06 };
+  });
   const followup = Array.from({ length: gradedWeeks.length * 10 }, () => ({ correct: rnd() < 0.88 }));
   const sweeps: SweepRun[] = [];
   for (let t = Date.parse('2026-11-16T03:17:00Z'), i = 0; t < now; t += WEEK, i++) {
@@ -241,7 +261,7 @@ export function sample(state: SampleState = 'measuring'): Data {
     azure,
     sweeps,
     cross,
-    grading: grades.length ? { grades, followup, agreement: 0.66 } : null,
+    grading: grades.length ? { grades, followup, agreement: 0.66, judge: { weeks: judgeWeeks, calibration: calibrateSample(grades) } } : null,
     changes: CHANGES.filter((c) => c.date <= today),
     pulse: [
       { week: 2, n: 9, useful: 3.6, noise: 3.4 },

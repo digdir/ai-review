@@ -131,15 +131,48 @@ export interface Change {
   source?: 'auto' | 'manual';
   item?: string;
   because?: string;
+  excludedNok?: number;
   outcome?: Decision;
 }
 
 export type Decision = 'keep' | 'adjust' | 'stop';
 
+export type Grade = 'right_worth' | 'right_not_worth' | 'wrong' | 'unclear';
+
+export interface JudgeWeek {
+  week: number;
+  model: string;
+  n: number;
+  right_worth: number;
+  right_not_worth: number;
+  wrong: number;
+  unclear: number;
+  refused?: number;
+  missing?: number;
+  cost_usd?: number | null;
+  bySeverity?: Record<string, { findings: number; n: number } & Record<Grade, number>>;
+}
+
+export interface Calibration {
+  n: number;
+  independent?: boolean;
+  agreement: number | null;
+  kappa: number | null;
+  binaryKappa?: number | null;
+  binaryKappaCi?: [number, number] | null;
+  human: number | null;
+  judge: number | null;
+  unclear?: { human: number | null; judge: number | null };
+  bySeverity?: Record<string, { n: number; agreement: number | null; human: number | null; judge: number | null }>;
+  confusion: Record<Grade, Record<Grade, number>>;
+}
+
 export interface Grading {
-  grades: { week?: number; severity: Severity; grade: 'right_worth' | 'right_not_worth' | 'wrong' | 'unclear' }[];
+  grades: { week?: number; severity: Severity; grade: Grade; judge?: Grade; assisted?: boolean; changed?: boolean }[];
+  assisted?: { n: number; approved: number; changed: number } | null;
   followup: { correct: boolean }[];
   agreement?: number | null;
+  judge?: { weeks: JudgeWeek[]; calibration: Calibration } | null;
 }
 
 export interface Pulse {
@@ -170,7 +203,7 @@ export interface ExperimentConfig {
 export interface Data {
   schema: string;
   generatedAt: string;
-  config: { repo: string; baselineFrom: string; start: string; experiment?: Partial<ExperimentConfig> };
+  config: { repo: string; baselineFrom: string; start: string; end?: string | null; experiment?: Partial<ExperimentConfig> };
   setup?: { shadowPercent?: number };
   prs: Pr[];
   runs: Run[];
